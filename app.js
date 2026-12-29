@@ -372,7 +372,10 @@ async function loadMarket() {
     if (timeframe !== selectedTimeframe) return;
     const hourlyCandles = normalizeCandles(hourlyPayload, 3600);
     updateTicker(ticker, hourlyCandles);
-    const candles = normalizeCandles(candlePayload, intervalSeconds);
+    const oneMinuteCandles = normalizeCandles(candlePayload, 60);
+    const candles = timeframe === "2m"
+  ? aggregateTwoMinuteCandles(oneMinuteCandles)
+  : oneMinuteCandles;
     latestAnalysis = analyzeCandles(candles);
     renderIndicators(latestAnalysis);
     drawChart(latestAnalysis);
