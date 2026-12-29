@@ -415,7 +415,7 @@ async function loadMarket() {
     setConnection("online", `${candles.length} completed candles · refreshes every 15s`);
   } catch (error) {
     console.error("Unable to load current market data.", error);
-    setConnection("offline", error.name === "AbortError" ? "Market data request timed out." : error.message || "Live market data is unavailable.");
+    setConnection("offline", `Market data error: ${error.message}`);
     elements.logTrade.disabled = true;
     if (!latestAnalysis) {
       elements.signal.textContent = "NO TRADE";
