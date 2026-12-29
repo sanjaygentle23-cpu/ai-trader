@@ -366,24 +366,33 @@ async function loadMarket() {
   const intervalSeconds = TIMEFRAMES[timeframe].seconds;
   const sourceInterval = timeframe === "2m" ? 60 : intervalSeconds;
   const candlesUrl = `${API_ROOT}/products/BTC-USD/candles?granularity=${sourceInterval}`;
-  try {
-    const [ticker, candlePayload, hourlyPayload] = await Promise.all([
-      fetchJson(`${API_ROOT}/products/BTC-USD/ticker`),
+    try {
+    const ticker = await fetchJson(`${API_ROOT}/products/BTC-USD/ticker`);
+
+    if (timeframe !== selectedTimeframe) return;
+
+    updateTicker(ticker, []);
+
+    const [candlePayload, hourlyPayload] = await Promise.all([
       fetchJson(candlesUrl),
       fetchJson(`${API_ROOT}/products/BTC-USD/candles?granularity=3600`)
     ]);
-    if (timeframe !== selectedTimeframe) return;
+
     const hourlyCandles = normalizeCandles(hourlyPayload, 3600);
     updateTicker(ticker, hourlyCandles);
-    const oneMinuteCandles = normalizeCandles(candlePayload, 60);
+
+    const sourceCandles = normalizeCandles(candlePayload, sourceInterval);
+
     const candles = timeframe === "2m"
-  ? aggregateTwoMinuteCandles(oneMinuteCandles)
-  : oneMinuteCandles;
+      ? aggregateTwoMinuteCandles(sourceCandles)
+      : sourceCandles;
+
     latestAnalysis = analyzeCandles(candles);
     renderIndicators(latestAnalysis);
     drawChart(latestAnalysis);
     recordSignal(latestAnalysis, timeframe);
     await settleExpiredTrades(latestTicker.price);
+
     setConnection("online", `${candles.length} completed candles · refreshes every 15s`);
   } catch (error) {
     console.error("Unable to load current market data.", error);
