@@ -361,6 +361,7 @@ async function loadMarket() {
   requestInProgress = true;
   const timeframe = selectedTimeframe;
   const intervalSeconds = TIMEFRAMES[timeframe].seconds;
+  const sourceInterval = timeframe === "2m" ? 60 : intervalSeconds;
   const candlesUrl = `${API_ROOT}/products/BTC-USD/candles?granularity=${intervalSeconds}`;
   try {
     const [ticker, candlePayload, hourlyPayload] = await Promise.all([
