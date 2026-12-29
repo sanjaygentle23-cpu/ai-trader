@@ -191,7 +191,38 @@ function analyzeCandles(candles) {
     ...evaluateSignal(rsi, latestEma9, latestEma21, candles)
   };
 }
-function aggregateTwoMinuteCandles(candles) {
+ function aggregateTwoMinuteCandles(candles) {
+  const groups = new Map();
+
+  for (const candle of candles) {
+    const bucketTime = Math.floor(candle.time / 120) * 120;
+
+    if (!groups.has(bucketTime)) {
+      groups.set(bucketTime, []);
+    }
+
+    groups.get(bucketTime).push(candle);
+  }
+
+  const now = Math.floor(Date.now() / 1000);
+
+  return [...groups.entries()]
+    .filter(([time, group]) =>
+      time + 120 <= now &&
+      group.length === 2 &&
+      group.some(c => c.time === time) &&
+      group.some(c => c.time === time + 60)
+    )
+    .map(([time, group]) => ({
+      time,
+      open: group[0].open,
+      high: Math.max(...group.map(c => c.high)),
+      low: Math.min(...group.map(c => c.low)),
+      close: group[1].close,
+      volume: group.reduce((sum, c) => sum + c.volume, 0)
+    }))
+    .sort((a, b) => a.time - b.time);
+}
   const groups = new Map();
 
   for (const candle of candles) {
