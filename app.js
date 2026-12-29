@@ -7,6 +7,7 @@ const DEMO_NOTIONAL = 100;
 const STARTING_BALANCE = 10_000;
 const TIMEFRAMES = {
   "1m": { seconds: 60, label: "1 minute" },
+  "2m": {seconds: 120, label: "2 minute"},
   "5m": { seconds: 300, label: "5 minutes" },
   "15m": { seconds: 900, label: "15 minutes" },
   "1h": { seconds: 3600, label: "1 hour" }
